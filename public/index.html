@@ -1,1 +1,196 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TICOH M-PESA PAYMENT</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: #071b17;
+  font-family: Arial, sans-serif;
+  color: white;
+}
+
+.container {
+  width: 100%;
+  max-width: 390px;
+  background: #102923;
+  padding: 30px 24px;
+  border-radius: 20px;
+  box-shadow: 0 15px 45px #0007;
+}
+
+.logo {
+  text-align: center;
+  font-size: 27px;
+  font-weight: 800;
+  color: #31d69b;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  text-align: center;
+  color: #a9c2b8;
+  margin-bottom: 30px;
+  font-size: 14px;
+}
+
+label {
+  display: block;
+  margin: 18px 0 9px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+input {
+  width: 100%;
+  padding: 16px;
+  border: 1px solid #36564b;
+  background: #091e18;
+  border-radius: 10px;
+  color: white;
+  font-size: 17px;
+  outline: none;
+}
+
+input:focus {
+  border-color: #31d69b;
+}
+
+button {
+  width: 100%;
+  padding: 17px;
+  margin-top: 25px;
+  border: none;
+  border-radius: 10px;
+  background: #16a66e;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+#status {
+  margin-top: 20px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #b7e9d2;
+}
+
+.footer {
+  text-align: center;
+  color: #77948a;
+  font-size: 11px;
+  margin-top: 25px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="logo">TICOH M-PESA</div>
+
+  <div class="subtitle">
+    Secure M-PESA payment prompt
+  </div>
+
+  <form id="paymentForm">
+
+    <label for="phone">M-PESA PHONE NUMBER</label>
+    <input
+      id="phone"
+      type="tel"
+      placeholder="07XXXXXXXX"
+      maxlength="13"
+      required
+    >
+
+    <label for="amount">AMOUNT (KSH)</label>
+    <input
+      id="amount"
+      type="number"
+      placeholder="Enter amount"
+      min="1"
+      max="150000"
+      step="1"
+      required
+    >
+
+    <button id="payButton" type="submit">
+      PAY NOW
+    </button>
+
+  </form>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <div class="footer">
+    POWERED BY SAFARICOM DARAJA SANDBOX
+  </div>
+
+</div>
+
+<script>
+const form = document.getElementById("paymentForm");
+const button = document.getElementById("payButton");
+const statusBox = document.getElementById("status");
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const phone = document.getElementById("phone").value.trim();
+  const amount = document.getElementById("amount").value;
+
+  button.disabled = true;
+  button.textContent = "PLEASE WAIT...";
+  statusBox.textContent = "Connecting to M-PESA...";
+
+  try {
+    const response = await fetch("/api/stkpush", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ phone, amount })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Payment request failed.");
+    }
+
+    statusBox.textContent =
+      "Request accepted! Check your phone for the M-PESA prompt. This is not yet proof of payment.";
+
+  } catch (error) {
+    statusBox.textContent = error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "PAY NOW";
+  }
+});
+</script>
+
+</body>
+</html>
