@@ -1,1 +1,9 @@
 
+{
+  "name": "ticoh-mpesa-stk",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node api/stkpush.js"
+  }
+}
